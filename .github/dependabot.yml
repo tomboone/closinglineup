@@ -6,7 +6,7 @@ updates:
     schedule:
       interval: weekly
       day: saturday
-      time: "09:00"
+      time: "08:00"
       timezone: America/New_York
     commit-message:
       prefix: build
@@ -22,7 +22,7 @@ updates:
     schedule:
       interval: weekly
       day: saturday
-      time: "09:00"
+      time: "08:00"
       timezone: America/New_York
     commit-message:
       prefix: build
@@ -44,7 +44,7 @@ updates:
     schedule:
       interval: weekly
       day: saturday
-      time: "09:00"
+      time: "08:00"
       timezone: America/New_York
     commit-message:
       prefix: ci
