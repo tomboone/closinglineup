@@ -1,5 +1,8 @@
 name: ci
 
+# The checks run on pull requests only: main takes changes through a PR with a green `ci`, so
+# running them again after the merge repeats it. A push to main runs `ci`, which passes on the
+# skipped jobs, then `publish`.
 on:
   pull_request:
   push:
@@ -17,9 +20,12 @@ jobs:
   # Job-level path filters rather than workflow-level `paths:`, so a filtered-out job reports as
   # skipped, which `ci` passes (spec §3.1). Each filter also matches this file and what the job
   # reads from outside its directory.
+  #
+  # Skipped on a push to main, and `python`, `js` and `api-types`, which need it, with it.
   changes:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
-    # paths-filter lists a PR's files through the API; on a push it diffs with git.
+    # paths-filter lists a PR's files through the API.
     permissions: { contents: read, pull-requests: read }
     outputs:
       backend: ${{ steps.filter.outputs.backend }}
@@ -90,6 +96,7 @@ jobs:
 
   # Builds the root Dockerfile without pushing and checks the image doesn't run as root.
   image:
+    if: github.event_name == 'pull_request'
     uses: neuroticsasquat-ch/workflows/.github/workflows/image-check.yml@v1
 
   ci: # the one required check; the name is the contract
@@ -103,9 +110,9 @@ jobs:
         with:
           needs: ${{ toJSON(needs) }}
 
-  # main → latest and sha-<7>, only after ci passed on that commit. Watchtower on kumadrome
-  # deploys latest. `needs.ci.result` is tested explicitly: a path-filtered job upstream of `ci` is
-  # skipped, and the implicit `success()` would then skip this job too.
+  # main → latest and sha-<7>, only after `ci` passed (the checks ran on the PR). Watchtower
+  # on kumadrome deploys latest. `needs.ci.result` is tested explicitly: the jobs upstream of `ci`
+  # are skipped on main, and the implicit `success()` would then skip this job too.
   publish:
     if: ${{ !cancelled() && github.event_name == 'push' && needs.ci.result == 'success' }}
     needs: ci
